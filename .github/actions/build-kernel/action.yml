@@ -12,6 +12,17 @@ runs:
     if: false
     uses: ./.github/actions/set-kernel-config
   
+  - name: 'Force CFI permissive'
+    # Local deviation (branch: cfi-permissive). This device pairs a rebuilt core kernel with
+    # Google's prebuilt vendor modules; reading certain vendor sysfs attributes trips a kCFI
+    # type-hash mismatch, and with CONFIG_CFI_PERMISSIVE unset that is a fatal kernel panic
+    # ("CFI failure at dev_attr_show ... [usb_f_etr_miu]" -> "Kernel panic - not syncing: Oops - CFI").
+    # Permissive keeps the checks but reports the failure instead of killing the machine.
+    uses: ./.github/actions/set-kernel-config
+    with:
+      config_list: |
+        CONFIG_CFI_PERMISSIVE=y
+
   - name: 'Build Kernel'
     shell: bash
     working-directory: ${{ github.workspace }}/kernel
