@@ -49,6 +49,17 @@ runs:
     #       exit 1
     #     fi
 
+    - name: 'Force CFI permissive'
+      # ArchDaemon (felix / Pixel Fold): this kernel is built with CONFIG_CFI_CLANG=y and
+      # panic_on_oops=1, so a kCFI type mismatch inside a *prebuilt* vendor module panics the
+      # whole phone instead of logging. Measured 2026-09-16: a plain read of a usb_f_etr_miu
+      # configfs attribute (comm=rg, container) killed the body for 8h05m. This deviation keeps
+      # the check and the warning, and stops it being fatal.
+      uses: ./.github/actions/set-kernel-config
+      with:
+        config_list: |
+          CONFIG_CFI_PERMISSIVE=y
+
     - name: 'Build Kernel'
       shell: bash
       working-directory: ${{ github.workspace }}/kernel
